@@ -110,3 +110,63 @@
 //  from the post-commit / post-checkout / post-merge hooks. Run Scripts/install-hooks.sh on
 //  every clone. Shown in the window footer as "Fill Screen 1.0 (N)" plus the commit.
 //  → CLI Claude.Apartment/Workshop/BUILD-NUMBER-STANDARD.md
+
+// ============================================================================
+// MARK: - DOCS  (added 2026-11-27, Claude Code)
+// ============================================================================
+//
+//  README.md            what the app does, requirements, build/run, scripts, layout,
+//                       third-party code (none), copyright.
+//  DEVELOPER-NOTES.md   the long form of this file: architecture, the fill step by step,
+//                       build settings, build number, testing, known issues, history.
+//  Keep all three in step when anything changes.
+
+// ============================================================================
+// MARK: - FILE MAP  (added 2026-11-27)
+// ============================================================================
+//
+//  FillScreenApp.swift       Prefs (UserDefaults keys), FillScreenApp (@main; only scene is a
+//                            MenuBarExtra shown while showMenuBarIcon is on), MenuBarMenu,
+//                            AppDelegate, SettingsWindowController.
+//  GreenButtonCatcher.swift  GreenButtonCatcher (tap, hit test, fill), tapCallback (C),
+//                            AccessibilityAccess (trusted / prompt / open Settings).
+//  SettingsView.swift        the settings window. Refreshes Accessibility + Login Items
+//                            state every 1.5 s. Open at login = SMAppService.mainApp.
+//  BuildStamp.swift          commit / branch / built, rewritten by Scripts/stamp-build.sh.
+//  The project uses a file-system synchronized group: any file in "Fill Screen/" is in
+//  the target automatically. project.pbxproj was hand-written (AA000… object IDs).
+
+// ============================================================================
+// MARK: - BUILD CHECK  (2026-11-27)
+// ============================================================================
+//
+//  xcodebuild -scheme "Fill Screen" -configuration Debug CODE_SIGNING_ALLOWED=NO build
+//  → BUILD SUCCEEDED, Xcode 27.1, macOS 27.2.1, no compiler warnings. Only the harmless
+//    appintentsmetadataprocessor "no AppIntents.framework dependency" note.
+//  No test target. The scheme's Test action has no testables.
+//  Manual end-to-end run: NOT recorded as done yet. Checklist in DEVELOPER-NOTES.md.
+
+// ============================================================================
+// MARK: - KNOWN ISSUES  (2026-11-27)
+// ============================================================================
+//
+//  • Login launch without a window: unverified on a real login (see above).
+//  • AppIcon.appiconset has slots but no image files.
+//  • Not Developer ID signed or notarized yet. DEVELOPMENT_TEAM is the author's team.
+//  • isFullScreen() is an exact frame match: a normal window sized exactly to a screen's
+//    whole frame is treated as full screen and its click passes through.
+//  • AX position/size are requests; apps with a max window size may not fill fully
+//    (unverified per app).
+//  • The tap thread calls DispatchQueue.main.sync (isFullScreen, fill). A busy main
+//    thread delays green-button clicks; a long delay makes macOS disable the tap, which
+//    the callback re-enables on .tapDisabledByTimeout.
+//  • After every commit, project.pbxproj and BuildStamp.swift show as modified: that is
+//    post-commit restamping the working tree. Each commit holds the previous stamp.
+
+// ============================================================================
+// MARK: - HISTORY  (from git log)
+// ============================================================================
+//
+//  2026-11-09 20:57  e62a6ba  Fill Screen 1.0 — first commit, 17 files.
+//  2026-11-27                 Docs: README rewritten, DEVELOPER-NOTES.md added, this file
+//                             updated. No code changes.
